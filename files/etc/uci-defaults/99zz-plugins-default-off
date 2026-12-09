@@ -1,0 +1,15 @@
+#!/bin/sh
+# 插件默认不自启：装好但不开机运行，需要时在 LuCI 里手动开启
+for svc in passwall openclash smartdns uugamebooster adblock-fast autoreboot airconnect frpc; do
+    [ -x "/etc/init.d/$svc" ] && /etc/init.d/$svc disable
+done
+
+# 定时重启预置：每周一凌晨 3 点（enabled 保持关闭，手动开启后按此时间执行）
+if uci -q get autoreboot.@autoreboot[0] >/dev/null 2>&1; then
+    uci set autoreboot.@autoreboot[0].week='1'
+    uci set autoreboot.@autoreboot[0].hour='3'
+    uci set autoreboot.@autoreboot[0].minute='0'
+    uci commit autoreboot
+fi
+
+exit 0
