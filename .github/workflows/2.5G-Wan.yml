@@ -299,14 +299,16 @@ jobs:
       - name: Generate release tag
         id: tag
         run: |
-          TAG="2.5G-GDQ-$(TZ='Asia/Shanghai' date '+%y%m%d')"
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "Release tag: $TAG"
+          DT="$(TZ='Asia/Shanghai' date '+%Y.%m.%d.%H%M')"
+          echo "tag=2.5G-Wan-GDQ-R${DT}" >> "$GITHUB_OUTPUT"
+          echo "title=2.5G-Wan-GDQ R${DT}" >> "$GITHUB_OUTPUT"
+          echo "Release tag: 2.5G-Wan-GDQ-R${DT}"
 
       - name: Create Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ steps.tag.outputs.tag }}
+          RELEASE_TITLE: ${{ steps.tag.outputs.title }}
         run: |
           set -e
           shopt -s nullglob
@@ -317,13 +319,14 @@ jobs:
           fi
 
           BUILD_TIME=$(TZ='Asia/Shanghai' date '+%Y-%m-%d %H:%M')
+          VERSION="2.5G-GDQ-$(TZ='Asia/Shanghai' date '+%y%m%d')"
 
           cat > release_notes.md << EOF
           编译时间：${BUILD_TIME}（北京时间）
 
           ## 固件信息
 
-          - 版本：${RELEASE_TAG}
+          - 版本：${VERSION}
           - 平台：Airoha AN7581 / AN7583
 
           ## 默认设置
@@ -373,5 +376,5 @@ jobs:
             "${files[@]}" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "${RELEASE_TAG}" \
+            --title "${RELEASE_TITLE}" \
             --notes-file release_notes.md
