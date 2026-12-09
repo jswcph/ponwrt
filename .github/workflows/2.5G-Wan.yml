@@ -37,6 +37,12 @@ jobs:
           test -f package/OpenAppFilter/oaf/Makefile
 
           echo "OpenAppFilter source pinned to $OAF_COMMIT"
+                      - name: Add AirConnect (small-package)
+        run: |
+          git clone --depth 1 https://github.com/kenzok8/small-package.git /tmp/small-package
+          cp -r /tmp/small-package/airconnect package/airconnect
+          cp -r /tmp/small-package/luci-app-airconnect package/luci-app-airconnect
+          rm -rf /tmp/small-package
 
       - name: Free build space
         run: |
@@ -174,7 +180,7 @@ jobs:
           make defconfig
   - name: Verify required packages survived defconfig
           run: |
-                    for p in luci-app-store luci-lib-taskd block-automount kmod-usb-storage kmod-usb-net-rtl8152 kmod-fs-exfat kmod-fs-ntfs3; do
+                              for p in luci-app-store luci-lib-taskd block-automount kmod-usb-storage kmod-usb-net-rtl8152 kmod-fs-exfat kmod-fs-ntfs3 sing-box frpc luci-app-smartdns luci-app-filemanager luci-app-adblock-fast luci-app-autoreboot luci-app-uugamebooster luci-app-airconnect; do
                                 grep -q "^CONFIG_PACKAGE_${p}=y" .config || { echo "::error::package $p missing from final .config"; exit 1; }
                                           done
       - name: Download sources
