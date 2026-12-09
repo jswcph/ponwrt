@@ -172,6 +172,21 @@ jobs:
             openssl ec -in private-key.pem -pubout -out public-key.pem
           fi
 
+      - name: Generate version stamp script
+        run: |
+          BUILD_YYMMDD="$(TZ='Asia/Shanghai' date '+%y%m%d')"
+          mkdir -p files/etc/uci-defaults
+          {
+            echo '#!/bin/sh'
+            echo '# 2.5G-GDQ version display rewrite: run once at first boot'
+            echo "sed -i \"s/^DISTRIB_ID=.*/DISTRIB_ID='2.5G-GDQ-${BUILD_YYMMDD}'/\" /etc/openwrt_release"
+            echo "sed -i \"s/^DISTRIB_REVISION=.*/DISTRIB_REVISION=''/\" /etc/openwrt_release"
+            echo "sed -i \"s/^DISTRIB_DESCRIPTION=.*/DISTRIB_DESCRIPTION='2.5G-GDQ-${BUILD_YYMMDD}'/\" /etc/openwrt_release"
+            echo 'exit 0'
+          } > files/etc/uci-defaults/99z-25g-gdq-version
+          chmod +x files/etc/uci-defaults/99z-25g-gdq-version
+          echo "Version stamp: 2.5G-GDQ-${BUILD_YYMMDD}"
+
       - name: Configure ${{ matrix.target }}
         run: |
           ./scripts/kconfig.pl + \
@@ -207,10 +222,11 @@ jobs:
             -exec cp -t "$RELEASE_DIR" {} +
 
           # Rename Airoha firmware assets for this release.
+          STAMP="$(TZ='Asia/Shanghai' date '+%y%m%d')"
           renamed=0
           for file in "$RELEASE_DIR"/ponwrt-airoha-*; do
             [ -e "$file" ] || continue
-            mv "$file" "$RELEASE_DIR/2.5G-${file##*/ponwrt-}"
+            mv "$file" "$RELEASE_DIR/2.5G-GDQ-${STAMP}-${file##*/ponwrt-}"
             renamed=$((renamed + 1))
           done
           if [ "$renamed" -eq 0 ]; then
@@ -283,7 +299,7 @@ jobs:
       - name: Generate release tag
         id: tag
         run: |
-          TAG="R$(date -u '+%Y.%m.%d.%H%M')"
+          TAG="2.5G-GDQ-$(TZ='Asia/Shanghai' date '+%y%m%d')"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "Release tag: $TAG"
 
@@ -305,6 +321,36 @@ jobs:
           cat > release_notes.md << EOF
           编译时间：${BUILD_TIME}（北京时间）
 
+          ## 固件信息
+
+          - 版本：${RELEASE_TAG}
+          - 平台：Airoha AN7581 / AN7583
+
+          ## 默认设置
+
+          - LAN 地址：192.168.6.1
+          - 登录密码：password
+          - WiFi 名称：OpenWrt_2.4G / OpenWrt_5G
+          - WiFi 密码：password
+
+          ## 包含插件
+
+          PassWall
+          OpenClash
+          iStore
+          应用过滤
+          frpc
+          UU 加速器
+          SmartDNS
+          adblock-fast
+          文件管理
+          网络唤醒
+          定时重启
+          AirConnect
+          UPnP
+          TTYD
+          Argon
+
           ## 支持机型
 
           | 平台 | 型号 |
@@ -320,28 +366,12 @@ jobs:
           | AN7581 | ZNXT ZN515XG-D |
           | AN7583 | Nokia XG-040G-MF |
 
-          ## 内置插件
-          - Passwall（Xray+Singbox）
-          - OpenClash（Mihomo内核）
-          - Argon 主题及主题设置面板，已默认启用并汉化
-
-          ## 默认参数
-
-          | 项目 | 值 |
-          |------|-----|
-          | 主机名 | OpenWrt |
-          | 默认密码 | password |
-          | LAN 地址 | 192.168.6.1 |
-          | Wan口 | Pon口 |
-          | Lan口 | lan1~lan4 |
-          | 默认主题 | Argon |
-
-          本项目仅供个人学习测试使用，请勿转发或商用盈利，本仓库不承担法律责任。
+          仅供个人学习测试使用，请勿转发或商用盈利。
           EOF
 
           gh release create "$RELEASE_TAG" \
             "${files[@]}" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "2.5G-Wan ${RELEASE_TAG}" \
+            --title "${RELEASE_TAG}" \
             --notes-file release_notes.md
