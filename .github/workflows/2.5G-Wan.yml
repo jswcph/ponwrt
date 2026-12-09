@@ -26,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-            - name: Add OpenAppFilter (OAF)
+      - name: Add OpenAppFilter (OAF)
         run: |
           set -euo pipefail
           OAF_COMMIT="0814b87f57181ef238b9a21604c999e98de73cf2"
@@ -37,7 +37,7 @@ jobs:
           test -f package/OpenAppFilter/oaf/Makefile
 
           echo "OpenAppFilter source pinned to $OAF_COMMIT"
-                      - name: Add AirConnect (small-package)
+      - name: Add AirConnect (small-package)
         run: |
           git clone --depth 1 https://github.com/kenzok8/small-package.git /tmp/small-package
           cp -r /tmp/small-package/airconnect package/airconnect
@@ -178,11 +178,11 @@ jobs:
             "configs/${{ matrix.target }}.config" \
             configs/release.config > .config
           make defconfig
-  - name: Verify required packages survived defconfig
-          run: |
-                              for p in luci-app-store luci-lib-taskd block-automount kmod-usb-storage kmod-usb-net-rtl8152 kmod-fs-exfat kmod-fs-ntfs3 sing-box frpc luci-app-smartdns luci-app-filemanager luci-app-adblock-fast luci-app-autoreboot luci-app-uugamebooster luci-app-airconnect; do
-                                grep -q "^CONFIG_PACKAGE_${p}=y" .config || { echo "::error::package $p missing from final .config"; exit 1; }
-                                          done
+      - name: Verify required packages survived defconfig
+        run: |
+          for p in luci-app-store luci-lib-taskd block-automount kmod-usb-storage kmod-usb-net-rtl8152 kmod-fs-exfat kmod-fs-ntfs3 sing-box frpc luci-app-smartdns luci-app-filemanager luci-app-adblock-fast luci-app-autoreboot luci-app-uugamebooster luci-app-airconnect; do
+            grep -q "^CONFIG_PACKAGE_${p}=y" .config || { echo "::error::package $p missing from final .config"; exit 1; }
+          done
       - name: Download sources
         run: make download -j"$(nproc)"
 
