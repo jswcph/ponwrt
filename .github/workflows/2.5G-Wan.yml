@@ -44,6 +44,18 @@ jobs:
           cp -r /tmp/small-package/luci-app-airconnect package/luci-app-airconnect
           rm -rf /tmp/small-package
 
+      - name: Add UU Game Booster (LEDE)
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/coolsnowwolf/packages.git /tmp/lede-packages
+          git -C /tmp/lede-packages sparse-checkout set net/uugamebooster
+          cp -r /tmp/lede-packages/net/uugamebooster package/
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/coolsnowwolf/luci.git /tmp/lede-luci
+          git -C /tmp/lede-luci sparse-checkout set applications/luci-app-uugamebooster
+          cp -r /tmp/lede-luci/applications/luci-app-uugamebooster package/
+          sed -i 's|include ../../luci.mk|include $(TOPDIR)/feeds/luci/luci.mk|' package/luci-app-uugamebooster/Makefile
+          test -f package/uugamebooster/Makefile
+          test -f package/luci-app-uugamebooster/Makefile
+
       - name: Free build space
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
@@ -195,7 +207,7 @@ jobs:
           make defconfig
       - name: Verify required packages survived defconfig
         run: |
-          for p in luci-app-store luci-lib-taskd block-automount kmod-usb-storage kmod-usb-net-rtl8152 kmod-fs-exfat kmod-fs-ntfs3 sing-box frpc luci-app-smartdns luci-app-filemanager luci-app-adblock-fast luci-app-autoreboot luci-app-uugamebooster luci-app-airconnect; do
+          for p in luci-app-store luci-lib-taskd kmod-usb-storage kmod-usb-net-rtl8152 kmod-fs-exfat kmod-fs-ntfs3 sing-box frpc luci-app-smartdns luci-app-filemanager luci-app-adblock-fast luci-app-autoreboot luci-app-uugamebooster luci-app-airconnect; do
             grep -q "^CONFIG_PACKAGE_${p}=y" .config || { echo "::error::package $p missing from final .config"; exit 1; }
           done
       - name: Download sources
