@@ -1,6 +1,6 @@
 #!/bin/sh
 # 插件默认不自启：装好但不开机运行，需要时在 LuCI 里手动开启
-for svc in passwall openclash smartdns uugamebooster adblock-fast autoreboot airconnect frpc; do
+for svc in passwall openclash smartdns uugamebooster autoreboot airconnect frpc; do
     [ -x "/etc/init.d/$svc" ] && /etc/init.d/$svc disable
 done
 
